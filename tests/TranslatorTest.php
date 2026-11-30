@@ -101,7 +101,6 @@ class P1 extends Component {
 			$this->addTranslator(__DIR__ . '/lang', 'php', 'fr');
 			$this->setVar('BODY', new A1());
 		});
-		return parent::__toString();
 	}
 
 }
@@ -317,10 +316,10 @@ class MyComponent extends Component {
 class TranslatorTest extends TestCase {
 
 	protected static function getMethod(string $name) {
+		// setAccessible() has had no effect since PHP 8.1 and is deprecated
+		// since 8.5: a private method is reachable through Reflection anyway.
 		$class = new ReflectionClass('\Sy\Component');
-		$method = $class->getMethod($name);
-		$method->setAccessible(true);
-		return $method;
+		return $class->getMethod($name);
 	}
 
 	public function testTranslate() {
