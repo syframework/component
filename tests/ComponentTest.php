@@ -231,6 +231,15 @@ class ComponentTest extends TestCase {
 		$this->assertEquals('', strval(Component::concat(...[])));
 	}
 
+	public function testRenderReturnsAString() {
+		$empty = new Component();
+		$this->assertSame('', $empty->render());
+
+		$c = new Component();
+		$c->setTemplateContent('<a>{"hello"}</a>');
+		$this->assertSame('<a>hello</a>', $c->render());
+	}
+
 	public function testLifecycle() {
 		$this->expectOutputString('B Added' . PHP_EOL . 'A Added' . PHP_EOL . 'A Mount' . PHP_EOL . 'B Mount' . PHP_EOL . 'B Mounted' . PHP_EOL . 'A Mounted' . PHP_EOL);
 
