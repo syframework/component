@@ -300,6 +300,7 @@ class Component {
 	/**
 	 * Return the component render
 	 *
+	 * @throws \UnexpectedValueException When the template engine does not return a string
 	 * @return string
 	 */
 	public function render() {
@@ -345,7 +346,19 @@ class Component {
 		foreach ($this->blocks as $b) {
 			$this->getTemplate()->setBlock(key($b), current($b));
 		}
-		$this->render = $this->getTemplate()->getRender();
+		$render = $this->getTemplate()->getRender();
+
+		// A template engine returning null used to surface as a TypeError on
+		// __toString(), pointing at this class instead of the offending one.
+		if (!is_string($render)) {
+			throw new \UnexpectedValueException(sprintf(
+				'%s::render() must return a string, %s returned by the template engine',
+				static::class,
+				is_object($render) ? get_class($render) : gettype($render)
+			));
+		}
+
+		$this->render = $render;
 		return $this->render;
 	}
 
